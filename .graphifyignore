@@ -1,0 +1,19 @@
+# Graphify ignore — build output, vendor, caches, generated
+node_modules/
+node_modules/**
+.venv/
+.venv/**
+build/
+build/**
+.svelte-kit/
+.svelte-kit/**
+dist/
+dist/**
+zig-out/
+zig-out/**
+.zig-cache/
+.zig-cache/**
+target/
+target/**
+__pycache__/
+.git/

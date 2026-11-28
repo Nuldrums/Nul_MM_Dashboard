@@ -69,7 +69,12 @@ impl Settings {
             let p = base.join("MEEM Marketing").join("data");
             return p.to_string_lossy().into_owned();
         }
-        // Fallback for dev
+        // Linux/macOS: prefer an XDG data dir so an installed launcher (which runs
+        // with cwd=$HOME) doesn't scatter a `backend/data` folder into the home dir.
+        if let Some(base) = xdg_data_home() {
+            return base.join("MEEM Marketing").join("data").to_string_lossy().into_owned();
+        }
+        // Fallback for dev (cwd = repo/src-tauri)
         String::from("backend/data")
     }
 
@@ -90,6 +95,11 @@ impl Settings {
             paths.push(PathBuf::from(appdata).join("TrikeriMarketingEngine").join(".env"));
         }
 
+        // XDG data dir (Linux/macOS installed location)
+        if let Some(base) = xdg_data_home() {
+            paths.push(base.join("MEEM Marketing").join(".env"));
+        }
+
         // CWD
         paths.push(PathBuf::from(".env"));
 
@@ -98,6 +108,17 @@ impl Settings {
 
         paths
     }
+}
+
+/// Resolve `$XDG_DATA_HOME`, falling back to `$HOME/.local/share`.
+/// Returns `None` only if neither env var is set (e.g. Windows).
+fn xdg_data_home() -> Option<PathBuf> {
+    if let Some(xdg) = std::env::var_os("XDG_DATA_HOME") {
+        if !xdg.is_empty() {
+            return Some(PathBuf::from(xdg));
+        }
+    }
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share"))
 }
 
 fn env_or(key: &str, default: &str) -> String {

@@ -57,6 +57,43 @@ function TitleBar() {
   );
 }
 
+// Invisible resize grips around the window edges. The window is borderless
+// (decorations: false), so the OS provides no resize handles — these strips
+// forward mouse-down to Tauri's startResizeDragging for each direction.
+// ResizeDirection is a string-literal type in @tauri-apps/api (not an exported
+// value), so we pass the literals directly.
+type ResizeDir =
+  | 'North' | 'South' | 'East' | 'West'
+  | 'NorthEast' | 'NorthWest' | 'SouthEast' | 'SouthWest';
+
+const RESIZE_GRIPS: { cls: string; dir: ResizeDir }[] = [
+  { cls: 'resize-grip-n', dir: 'North' },
+  { cls: 'resize-grip-s', dir: 'South' },
+  { cls: 'resize-grip-e', dir: 'East' },
+  { cls: 'resize-grip-w', dir: 'West' },
+  { cls: 'resize-grip-ne', dir: 'NorthEast' },
+  { cls: 'resize-grip-nw', dir: 'NorthWest' },
+  { cls: 'resize-grip-se', dir: 'SouthEast' },
+  { cls: 'resize-grip-sw', dir: 'SouthWest' },
+];
+
+function ResizeGrips() {
+  return (
+    <>
+      {RESIZE_GRIPS.map(({ cls, dir }) => (
+        <div
+          key={cls}
+          className={`resize-grip ${cls}`}
+          onMouseDown={(e) => {
+            if (e.button !== 0) return;
+            appWindow.startResizeDragging(dir);
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
 // Kick off a metric fetch on app open. The backend handles concurrency (returns
 // "already running" if another fetch is in flight) and only API-trackable posts
 // are touched, so this is cheap when nothing's connected.
@@ -171,6 +208,7 @@ function AppLayout() {
   }, []);
   return (
     <div className="app-layout">
+      <ResizeGrips />
       <TitleBar />
       <aside className="sidebar">
         <div className="sidebar-brand">

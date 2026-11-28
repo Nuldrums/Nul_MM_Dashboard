@@ -56,3 +56,5 @@ src-tauri/binaries/
 Thumbs.db
 .claude/
 .aider*
+graphify-out/
+.claude/settings.local.json

@@ -173,7 +173,7 @@ export default function SettingsPage() {
   const handleExportData = async () => {
     try {
       const blob = await fetch(
-        'http://localhost:31415/api/settings/export'
+        'http://127.0.0.1:31415/api/settings/export'
       ).then((r) => r.blob());
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

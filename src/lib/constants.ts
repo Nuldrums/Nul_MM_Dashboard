@@ -1,4 +1,6 @@
-export const API_BASE = "http://localhost:31415/api";
+// Use 127.0.0.1 (not "localhost"): the backend binds IPv4 loopback only, and on
+// some systems "localhost" resolves to IPv6 ::1 first, which refuses the connection.
+export const API_BASE = "http://127.0.0.1:31415/api";
 
 export const PLATFORM_COLORS: Record<string, string> = {
   reddit: "#FF4500",

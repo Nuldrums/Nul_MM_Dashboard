@@ -46,6 +46,22 @@
   color: #fff;
 }
 
+/* ===== Window Resize Grips (borderless window) ===== */
+.resize-grip {
+  position: fixed;
+  z-index: 9999;
+}
+/* Edges */
+.resize-grip-n { top: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+.resize-grip-s { bottom: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+.resize-grip-w { left: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+.resize-grip-e { right: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+/* Corners (sit above edges) */
+.resize-grip-nw { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.resize-grip-ne { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.resize-grip-sw { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.resize-grip-se { bottom: 0; right: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+
 /* ===== App Layout ===== */
 .app-layout {
   display: grid;
