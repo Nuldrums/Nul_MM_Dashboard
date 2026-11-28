@@ -12,19 +12,22 @@ interface EngagementChartProps {
   data: { date: string; value: number; [key: string]: any }[];
   title?: string;
   dataKeys?: { key: string; color: string; name: string }[];
+  /** Render without the card wrapper, for embedding inside an existing card. */
+  bare?: boolean;
 }
 
 export default function EngagementChart({
   data,
   title,
   dataKeys,
+  bare,
 }: EngagementChartProps) {
   const keys = dataKeys ?? [
     { key: 'value', color: 'var(--chart-1)', name: 'Engagement' },
   ];
 
   return (
-    <div className="card">
+    <div className={bare ? undefined : 'card'}>
       {title && (
         <h3
           style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: 16 }}

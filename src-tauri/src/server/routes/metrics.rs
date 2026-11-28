@@ -70,6 +70,7 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/api/metrics/{metric_id}", put(update_metric).delete(delete_metric))
         .route("/api/campaigns/{campaign_id}/metrics", get(get_campaign_metrics))
         .route("/api/campaigns/{campaign_id}/metrics/timeline", get(campaign_metrics_timeline))
+        .route("/api/campaigns/{campaign_id}/metrics/snapshots", get(campaign_metrics_snapshots))
         .route("/api/campaigns/{campaign_id}/metrics/platforms", get(campaign_metrics_platforms))
         .route("/api/campaigns/{campaign_id}/metrics/post-types", get(campaign_metrics_post_types))
         .route("/api/metrics/fetch", post(trigger_fetch))
@@ -169,6 +170,39 @@ async fn campaign_metrics_timeline(
             "shares": shares,
             "engagement": likes + comments + shares,
             "posts": posts,
+        })
+    }).collect();
+
+    Ok(Json(result))
+}
+
+/// Per-post, per-date snapshot rows for a campaign. The Metrics tab slices these
+/// client-side by platform/post and carries each post's latest cumulative total
+/// forward across dates it wasn't fetched on.
+async fn campaign_metrics_snapshots(
+    State(state): State<Arc<AppState>>,
+    Path(campaign_id): Path<String>,
+) -> Result<Json<Vec<serde_json::Value>>, AppError> {
+    let rows: Vec<(String, Option<String>, String, String, i64, i64, i64, i64)> = sqlx::query_as(
+        "SELECT ms.post_id, p.title, p.platform, ms.snapshot_date,
+                COALESCE(ms.views, 0), COALESCE(ms.likes, 0),
+                COALESCE(ms.comments, 0), COALESCE(ms.shares, 0)
+         FROM metric_snapshots ms JOIN posts p ON ms.post_id = p.id
+         WHERE p.campaign_id = ?
+         ORDER BY ms.snapshot_date ASC, ms.post_id ASC"
+    ).bind(&campaign_id).fetch_all(&state.db).await?;
+
+    let result: Vec<serde_json::Value> = rows.into_iter().map(|(post_id, title, platform, date, views, likes, comments, shares)| {
+        serde_json::json!({
+            "post_id": post_id,
+            "post_title": title,
+            "platform": platform,
+            "date": date,
+            "views": views,
+            "likes": likes,
+            "comments": comments,
+            "shares": shares,
+            "engagement": likes + comments + shares,
         })
     }).collect();
 

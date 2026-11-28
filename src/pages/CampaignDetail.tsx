@@ -288,14 +288,26 @@ export default function CampaignDetail() {
       const pid = metricScope.slice('post:'.length);
       filtered = rows.filter((r) => r.post_id === pid);
     }
-    // Sum metric per date (for campaign + platform scopes; post scope already has 1/day)
-    const byDate = new Map<string, number>();
+    // Snapshots are cumulative per-post totals, and not every post is fetched
+    // on every date. Carry each post's latest value forward so a day where only
+    // some posts were fetched doesn't read as a drop.
+    const dates = Array.from(new Set(filtered.map((r) => r.date))).sort();
+    const byPostDate = new Map<string, Map<string, number>>();
     for (const r of filtered) {
-      byDate.set(r.date, (byDate.get(r.date) ?? 0) + r[metricKind]);
+      let m = byPostDate.get(r.post_id);
+      if (!m) byPostDate.set(r.post_id, (m = new Map()));
+      m.set(r.date, r[metricKind] ?? 0);
     }
-    return Array.from(byDate.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, value]) => ({ date, value }));
+    const latest = new Map<string, number>();
+    return dates.map((date) => {
+      for (const [pid, m] of byPostDate) {
+        const v = m.get(date);
+        if (v !== undefined) latest.set(pid, v);
+      }
+      let value = 0;
+      for (const v of latest.values()) value += v;
+      return { date, value };
+    });
   }, [snapshots, metricScope, metricKind]);
 
   const METRIC_LABELS: Record<typeof metricKind, string> = {

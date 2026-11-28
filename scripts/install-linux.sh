@@ -19,6 +19,14 @@ ICONS="$HOME/.local/share/icons/hicolor"
 APPS="$HOME/.local/share/applications"
 DATA="$HOME/.local/share/MEEM Marketing/data"
 
+# Arch ships OpenSSL 4.x as `openssl`, but the locked openssl-sys only accepts
+# 1.1/3.x and aborts. Build against the side-by-side `openssl-3` package instead
+# (its libssl.so.3 is also what the binary loads at runtime).
+OSSL3_PC=/usr/lib/openssl-3/pkgconfig
+if [ -d "$OSSL3_PC" ] && [ "$(pkg-config --modversion openssl 2>/dev/null | cut -d. -f1)" != "3" ]; then
+  export PKG_CONFIG_PATH="$OSSL3_PC${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+fi
+
 if [ "${1:-}" != "--no-build" ]; then
   # Use `tauri build`, NOT `cargo build`: a plain cargo build produces a binary
   # that loads the frontend from the Vite devUrl (localhost:5174) instead of the
